@@ -1,0 +1,194 @@
+//project:scrambling_letter.cpp
+//Author:Arnorral
+//Description:scrambling the letter(the concret way I scrambling is shit) 
+//Time:2025.11.22
+
+#include<iostream>
+void show_num_code(int* p)
+{
+    int i=0;
+    while(p[i]!=0)
+    {
+        std::cout<<p[i]<<" ";
+        i++;
+    }
+    std::cout<<std::endl<<"输入完成"<<std::endl;
+}
+
+int* char_cast_int(char* str)
+{
+    int count=0,i=0;//count 不包括 0
+    while(str[i]!='\0')
+    {
+        count++;//存在一个字符则加一，最后是有多少字符
+        i++;       
+    }
+
+    int *p=new int[count+1];//新数组会包含\0对应编码，所以加一
+    p[count]=0;
+    
+    for(int loop=0;loop<=count;loop++)
+    {
+        p[loop]=(int)str[loop];    
+    }
+    return p;
+}
+
+char* int_cast_char(int* str)
+{
+    int count=0,i=0;//count 不包括0 
+    while(str[i]!=0)
+    {
+        count++;
+        i++;       
+    }
+
+    char *p=new char[count+1];
+    p[count]='\0';
+    
+    for(int loop=0;loop<=count;loop++)
+    {
+        p[loop]=(char)str[loop];    
+    }
+    return p;
+}
+
+char* scrambling(char* str,int code[5])//会销毁原文
+{
+    // std::string io_str;//storage the input;storage the output
+    int i=0,count=0;//loop number;lenth
+    // io_str[0]=str[0];//赋值,不一定安全
+
+    while(str[i]!='\0')
+    {
+        count++;
+        i++;
+    }
+
+    // io_str[count]='\0'; 多余的
+
+    for(int time=0;time<5;time++)
+    {
+        for(int loop=0;loop<count;loop++)
+        {
+            if(time%2==1)
+            {
+               str[loop]+=code[time];
+            }
+            else
+            {
+               str[loop]+=loop+code[time];
+            }
+        }
+    }
+
+    return str;
+}
+
+char* descrambling(char* str,int code[5])//销毁密文
+{
+    // std::string io_str;//storage the input;storage the output
+    int i=0,count=0;//loop number;lenth
+    // io_str[0]=str[0];
+
+    while(str[i]!='\0')
+    {
+        count++;
+        i++;
+    }
+
+    for(int time=4;time>=0;time--)
+    {
+        for(int loop=0;loop<count;loop++)
+        {
+            if(time%2==1)
+            {
+               str[loop]-=code[time];
+            }
+            else
+            {
+               str[loop]-=loop+code[time];
+            }
+        }
+    }
+
+    return str;
+}
+
+int main()
+{
+    int code[5];
+    std::cout<<"输入五位解码：";
+    for(int i=0;i<5;i++)
+    {
+        std::cin>>code[i];
+        while(std::cin.fail())
+        {
+            std::cout<<"输入失败\n"<<"---清理缓存中---\n"<<"请重新输入"<<std::endl;
+            std::cin.clear();
+            std::cin.ignore(1,'\n');
+            std::cin>>code[i];    
+        }   
+    }
+
+    int choise=2;
+    while(choise!=0&&choise!=1)
+    {
+    std::cout<<"请选择\n[0]解码\n[1]编码"<<std::endl;
+    std::cin>>choise;
+    }
+
+    //编码
+    if(choise==1)
+    {   
+        std::string content;//原文指针
+        char*dealed_content;//处理文本指针
+        int*num_code;//密文指针
+
+        std::cout<<"输入原文：";
+        std::cin.ignore();  // 清除之前的换行符
+        std::getline(std::cin, content);  // 读取整行，包括空格
+
+        dealed_content=scrambling(&content[0], code);
+        std::cout<<"处理过的原文为："<<dealed_content<<std::endl;
+
+        num_code=char_cast_int(dealed_content);
+        
+        std::cout<<"密文为：";
+        show_num_code(num_code);   
+    }
+
+    if(choise==0)
+    {
+        int count=1;//leng of array(include 0)储存数字数组长度
+        int time=1;//input times赋值次数
+        int* num_code;
+        num_code= new int[count];
+        
+        std::cout<<"输入数字密文(末尾加上0):";
+        std::cin>>num_code[0];
+        while(num_code[time-1]!=0)
+        {
+            int* pinst=new int[count];
+            for(int i=0;i<count;i++)
+            pinst[i]=num_code[i];//复制
+
+            delete[] num_code;//解除，创造新数组
+
+            count++;
+            num_code=new int[count];
+            for(int i=0;i<count-1;i++)
+            num_code[i]=pinst[i];
+
+            time++;//更新
+            std::cin>>num_code[time-1];
+        }
+
+        char*  dealed_content= int_cast_char(num_code);
+        char* content =descrambling(dealed_content,code);
+        std::cout<<content<<std::endl;
+    }
+
+
+    return 0;
+}
